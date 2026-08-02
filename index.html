@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>宿河原駅 電光掲示板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="station-name">宿河原駅</div>
+
+  <div class="panel">
+    <div class="panel-label up">登戸・立川方面</div>
+    <canvas id="board-up" width="800" height="200"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label down">川崎方面</div>
+    <canvas id="board-down" width="800" height="200"></canvas>
+  </div>
+
+  <script src="elebb.js"></script>
+  <script src="schedule.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

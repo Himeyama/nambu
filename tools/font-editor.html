@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ドットフォントエディタ</title>
+<style>
+  body {
+    background: #1a1a1a;
+    color: #eee;
+    font-family: sans-serif;
+    padding: 16px;
+  }
+  h1 { font-size: 1.2em; }
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .controls label { font-size: 0.9em; }
+  #grid {
+    display: grid;
+    gap: 2px;
+    background: #000;
+    padding: 8px;
+    width: fit-content;
+    border: 2px solid #444;
+  }
+  .cell {
+    width: 24px;
+    height: 24px;
+    background: #333;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .cell.on {
+    background: #0f0;
+  }
+  .col16-boundary {
+    border-right: 2px dashed #888;
+  }
+  textarea {
+    width: 100%;
+    max-width: 900px;
+    height: 140px;
+    background: #111;
+    color: #0f0;
+    font-family: monospace;
+    font-size: 0.9em;
+    margin-top: 8px;
+  }
+  button {
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  input[type="text"] {
+    font-size: 1em;
+    padding: 4px;
+  }
+</style>
+</head>
+<body>
+
+<h1>ドットフォントエディタ (fonts.json 互換コード生成)</h1>
+
+<div class="controls">
+  <label>文字幅:
+    <select id="widthSelect">
+      <option value="16">16列 (1文字分)</option>
+      <option value="32">32列 (2文字分)</option>
+    </select>
+  </label>
+  <label>登録キー: <input type="text" id="keyInput" placeholder="例: 各駅" size="6"></label>
+  <button id="clearBtn">全消去</button>
+  <button id="invertBtn">反転</button>
+  <button id="genBtn">コード生成</button>
+</div>
+
+<div id="grid"></div>
+
+<h2 style="font-size:1em; margin-top:16px;">出力コード (fonts.json に追記する形式)</h2>
+<textarea id="output" readonly placeholder="「コード生成」を押すとここに出力されます"></textarea>
+<div>
+  <button id="copyBtn">コピー</button>
+  <span id="copyStatus"></span>
+</div>
+
+<h2 style="font-size:1em; margin-top:16px;">読み込み (既存コードを貼り付けて編集を再開)</h2>
+<textarea id="input" placeholder='例: "各駅": [123, 456, ...]'></textarea>
+<button id="loadBtn">このコードを読み込む</button>
+
+<script>
+const ROWS = 16;
+let width = 16;
+let bits = makeEmptyBits(width);
+
+function makeEmptyBits(w) {
+  return Array.from({ length: ROWS }, () => new Array(w).fill(0));
+}
+
+const gridEl = document.getElementById("grid");
+const widthSelect = document.getElementById("widthSelect");
+const keyInput = document.getElementById("keyInput");
+
+function renderGrid() {
+  gridEl.style.gridTemplateColumns = `repeat(${width}, 24px)`;
+  gridEl.innerHTML = "";
+  for (let i = 0; i < ROWS; i++) {
+    for (let j = 0; j < width; j++) {
+      const cell = document.createElement("div");
+      cell.className = "cell" + (bits[i][j] ? " on" : "");
+      if (width === 32 && j === 15) cell.classList.add("col16-boundary");
+      cell.dataset.row = i;
+      cell.dataset.col = j;
+      cell.addEventListener("mousedown", () => toggleCell(i, j, cell));
+      cell.addEventListener("mouseenter", (e) => {
+        if (e.buttons === 1) toggleCell(i, j, cell, true);
+      });
+      gridEl.appendChild(cell);
+    }
+  }
+}
+
+let dragValue = null;
+function toggleCell(i, j, cell, isDrag = false) {
+  if (isDrag) {
+    if (dragValue === null) return;
+    bits[i][j] = dragValue;
+  } else {
+    bits[i][j] = bits[i][j] ? 0 : 1;
+    dragValue = bits[i][j];
+  }
+  cell.classList.toggle("on", !!bits[i][j]);
+}
+document.addEventListener("mouseup", () => { dragValue = null; });
+
+widthSelect.addEventListener("change", () => {
+  const newWidth = parseInt(widthSelect.value, 10);
+  const newBits = makeEmptyBits(newWidth);
+  for (let i = 0; i < ROWS; i++) {
+    for (let j = 0; j < Math.min(width, newWidth); j++) {
+      newBits[i][j] = bits[i][j];
+    }
+  }
+  width = newWidth;
+  bits = newBits;
+  renderGrid();
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  bits = makeEmptyBits(width);
+  renderGrid();
+});
+
+document.getElementById("invertBtn").addEventListener("click", () => {
+  for (let i = 0; i < ROWS; i++) {
+    for (let j = 0; j < width; j++) bits[i][j] = bits[i][j] ? 0 : 1;
+  }
+  renderGrid();
+});
+
+function bitsToInts() {
+  return bits.map((row) => {
+    let value = 0;
+    for (let j = 0; j < width; j++) {
+      value = value * 2 + row[j];
+    }
+    return value;
+  });
+}
+
+function intsToBits(ints, w) {
+  return ints.map((value) => {
+    const row = new Array(w).fill(0);
+    for (let j = w - 1; j >= 0; j--) {
+      row[j] = value & 1;
+      value = Math.floor(value / 2);
+    }
+    return row;
+  });
+}
+
+document.getElementById("genBtn").addEventListener("click", () => {
+  const key = keyInput.value.trim();
+  if (!key) {
+    alert("登録キーを入力してください(例: 各駅)");
+    return;
+  }
+  const ints = bitsToInts();
+  const json = `"${key}": [${ints.join(", ")}]`;
+  document.getElementById("output").value = json;
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const text = document.getElementById("output").value;
+  if (!text) return;
+  await navigator.clipboard.writeText(text);
+  const status = document.getElementById("copyStatus");
+  status.textContent = "コピーしました";
+  setTimeout(() => (status.textContent = ""), 1500);
+});
+
+document.getElementById("loadBtn").addEventListener("click", () => {
+  const raw = document.getElementById("input").value.trim();
+  if (!raw) return;
+  const match = raw.match(/"([^"]+)"\s*:\s*\[([^\]]+)\]/);
+  if (!match) {
+    alert('形式が正しくありません。例: "各駅": [123, 456, ...]');
+    return;
+  }
+  const key = match[1];
+  const ints = match[2].split(",").map((s) => parseInt(s.trim(), 10));
+  if (ints.length !== ROWS) {
+    alert(`整数の数が${ROWS}個ではありません(${ints.length}個)`);
+    return;
+  }
+  const maxVal = Math.max(...ints);
+  const inferredWidth = maxVal >= 65536 ? 32 : 16;
+  width = key.length >= 2 ? 32 : inferredWidth;
+  widthSelect.value = String(width);
+  bits = intsToBits(ints, width);
+  keyInput.value = key;
+  renderGrid();
+});
+
+renderGrid();
+</script>
+</body>
+</html>
