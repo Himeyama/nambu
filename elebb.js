@@ -28,6 +28,15 @@ function charWidth(ch) {
   return isHiragana ? 0.5 : 1;
 }
 
+// 複数文字の連結キー(fonts.json の値)が実際に何列分のビットマップかを、
+// 格納されている整数の最大ビット長から判定する(16列刻み)。
+// 例:「各駅停車」は32列(2文字分)、「稲城長沼」は48列(3文字分)の値になっている。
+function glyphWidthCols(bitmap) {
+  const maxVal = Math.max(...bitmap);
+  const bitLength = maxVal === 0 ? 0 : Math.floor(Math.log2(maxVal)) + 1;
+  return Math.max(DOT_COLS, Math.ceil(bitLength / DOT_COLS) * DOT_COLS);
+}
+
 // fonts.json の1文字分(N個の整数)を sourceWidth 列で展開し、先頭 drawWidth 列(左詰め)だけを返す。
 // 行数(高さ)はビットマップ配列の長さに従う(既存の16x16文字、半角の14x16/14x14文字など可変)。
 function toBitMatrix(rows, sourceWidth, drawWidth = sourceWidth) {
@@ -104,25 +113,35 @@ class DotBoard {
   }
 
   // 1文字列分を指定色で描画し、消費した列数(文字単位)を返す。
-  // 複数文字の連結キー(例:「各駅」「各駅停車」)が fonts に存在すれば、
-  // そのグリフ幅(見た目上の文字数)でまとめて描画する。4文字キーは32列(2文字分)のグリフ。
+  // 複数文字の連結キー(例:「各駅」「各駅停車」「稲城長沼」)が fonts に存在すれば、
+  // そのグリフ幅(格納された整数のビット長から判定)でまとめて描画する。
   drawText(startCol, rowIndex, text, color) {
     let col = startCol;
     const chars = [...text];
     for (let i = 0; i < chars.length; i++) {
       const ch = chars[i];
       const quad = chars.slice(i, i + 4).join("");
+      const triple = chars.slice(i, i + 3).join("");
       const pair = chars.slice(i, i + 2).join("");
 
       if (quad.length === 4 && this.fonts[quad]) {
-        this.drawGlyph(col, rowIndex, quad, color, 2 * DOT_COLS);
-        col += 2;
+        const widthCols = glyphWidthCols(this.fonts[quad]);
+        this.drawGlyph(col, rowIndex, quad, color, widthCols);
+        col += widthCols / DOT_COLS;
         i += 3;
         continue;
       }
+      if (triple.length === 3 && this.fonts[triple]) {
+        const widthCols = glyphWidthCols(this.fonts[triple]);
+        this.drawGlyph(col, rowIndex, triple, color, widthCols);
+        col += widthCols / DOT_COLS;
+        i += 2;
+        continue;
+      }
       if (pair.length === 2 && this.fonts[pair]) {
-        this.drawGlyph(col, rowIndex, pair, color, 2 * DOT_COLS);
-        col += 2;
+        const widthCols = glyphWidthCols(this.fonts[pair]);
+        this.drawGlyph(col, rowIndex, pair, color, widthCols);
+        col += widthCols / DOT_COLS;
         i += 1;
         continue;
       }
