@@ -3,6 +3,33 @@
 const COLOR_TYPE_TIME = "#0f0";
 const COLOR_DEST = "#f80";
 
+// 動作確認用: ?date=MON1750 のようなクエリで曜日+時刻(HHMM)を指定すると、
+// その日時で現在時刻を上書きしてシミュレートする(直近の該当曜日の日付を採用)。
+const WEEKDAY_CODES = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+function parseSimulatedDate(param) {
+  const match = /^([A-Z]{3})(\d{2})(\d{2})$/.exec(param);
+  if (!match) return null;
+  const [, weekdayCode, hourStr, minStr] = match;
+  const targetDow = WEEKDAY_CODES.indexOf(weekdayCode);
+  if (targetDow === -1) return null;
+  const hour = parseInt(hourStr, 10);
+  const min = parseInt(minStr, 10);
+  if (hour > 23 || min > 59) return null;
+
+  const result = new Date();
+  const diff = (targetDow - result.getDay() + 7) % 7;
+  result.setDate(result.getDate() + diff);
+  result.setHours(hour, min, 0, 0);
+  return result;
+}
+
+function getSimulatedNow() {
+  const param = new URLSearchParams(location.search).get("date");
+  if (!param) return null;
+  return parseSimulatedDate(param.toUpperCase());
+}
+
 // 駅名標は3文字分。2文字の駅名は中央に全角スペースを挟む(例:「立　川」)
 function formatStationBoard(name) {
   const chars = [...name];
@@ -42,8 +69,12 @@ async function main() {
   const upBoard = new DotBoard(document.getElementById("board-up"), fonts, 2);
   const downBoard = new DotBoard(document.getElementById("board-down"), fonts, 2);
 
+  // シミュレート指定があれば、指定時刻を起点に実時間の経過を加算し続ける
+  const simulatedStart = getSimulatedNow();
+  const simulatedOffset = simulatedStart ? simulatedStart.getTime() - Date.now() : 0;
+
   function update() {
-    const now = new Date();
+    const now = new Date(Date.now() + simulatedOffset);
     upBoard.drawLines(buildLines("up", now));
     downBoard.drawLines(buildLines("down", now));
   }
