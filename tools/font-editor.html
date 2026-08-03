@@ -69,6 +69,7 @@
     <select id="widthSelect">
       <option value="16">16列 (1文字分)</option>
       <option value="32">32列 (2文字分)</option>
+      <option value="48">48列 (3文字分)</option>
     </select>
   </label>
   <label>登録キー: <input type="text" id="keyInput" placeholder="例: 各駅" size="6"></label>
@@ -174,7 +175,7 @@ function intsToBits(ints, w) {
   return ints.map((value) => {
     const row = new Array(w).fill(0);
     for (let j = w - 1; j >= 0; j--) {
-      row[j] = value & 1;
+      row[j] = value % 2;
       value = Math.floor(value / 2);
     }
     return row;
@@ -216,8 +217,12 @@ document.getElementById("loadBtn").addEventListener("click", () => {
     return;
   }
   const maxVal = Math.max(...ints);
-  const inferredWidth = maxVal >= 65536 ? 32 : 16;
-  width = key.length >= 2 ? 32 : inferredWidth;
+  const inferredWidth = maxVal >= 4294967296 ? 48 : maxVal >= 65536 ? 32 : 16;
+  width = inferredWidth;
+  if (!Array.from(widthSelect.options).some((o) => o.value === String(width))) {
+    alert(`未対応のビット幅です(${width}列)`);
+    return;
+  }
   widthSelect.value = String(width);
   bits = intsToBits(ints, width);
   keyInput.value = key;
