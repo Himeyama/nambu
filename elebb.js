@@ -58,9 +58,23 @@ class DotBoard {
     this.canvas = canvas;
     this.fonts = fonts;
     this.ctx = canvas.getContext("2d");
+    // 高DPI環境(4K 200%など)でぼやけないよう、描画バッファ解像度を
+    // devicePixelRatio倍に引き上げ、以降の座標系はCSS上の表示サイズのまま使えるようスケールする。
+    const dpr = window.devicePixelRatio || 1;
+    const cssWidth = canvas.width;
+    const cssHeight = canvas.height;
+    canvas.width = cssWidth * dpr;
+    canvas.height = cssHeight * dpr;
+    canvas.style.width = `${cssWidth}px`;
+    canvas.style.height = `${cssHeight}px`;
+    this.ctx.scale(dpr, dpr);
+    // reset()等の描画範囲計算はCSS論理サイズ(スケール前)を基準にするため保持する
+    this.cssWidth = cssWidth;
+    this.cssHeight = cssHeight;
+
     // canvas.height を rows 行分で均等に割った高さを1行(16ドット)の基準にする
     this.rows = rows;
-    const rowHeight = canvas.height / rows;
+    const rowHeight = cssHeight / rows;
     this.circleD = rowHeight * 0.026875;
     this.circleM = this.circleD / 6;
   }
@@ -83,12 +97,12 @@ class DotBoard {
 
   // 消灯状態のドット地を敷く(canvasの高さに収まる行数ぶん)
   reset() {
-    const { ctx, canvas, circleD } = this;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const { ctx, circleD, cssWidth, cssHeight } = this;
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
     ctx.fillStyle = "#1a1a1a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, cssWidth, cssHeight);
 
-    const maxCols = parseInt((canvas.width / circleD) * 0.43);
+    const maxCols = parseInt((cssWidth / circleD) * 0.43);
     const maxRows = this.rows * DOT_ROWS;
     for (let row = 0; row < maxRows; row++) {
       for (let col = 0; col < maxCols; col++) {
