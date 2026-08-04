@@ -13,6 +13,99 @@ body {
 .station-name {
   font-size: 2em;
   letter-spacing: 0.2em;
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+
+.station-name:hover,
+.station-name:focus-visible {
+  background: #222;
+}
+
+.board-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 24px;
+  min-width: 240px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-title {
+  font-size: 1.2em;
+}
+
+.station-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.station-list button {
+  width: 100%;
+  background: #222;
+  border: 1px solid #333;
+  color: #eee;
+  font-family: inherit;
+  font-size: 1em;
+  padding: 10px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.station-list button:hover,
+.station-list button:focus-visible {
+  background: #2e7d32;
+}
+
+.station-list button[aria-current="true"] {
+  border-color: #2e7d32;
+  color: #8f8;
+}
+
+.modal-close {
+  background: #2e7d32;
+  border: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1em;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-end;
 }
 
 .panel {

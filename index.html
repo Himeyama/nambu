@@ -2,24 +2,25 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>宿河原駅 電光掲示板</title>
+<title>電光掲示板</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="station-name">宿河原駅</div>
+  <button class="station-name" id="station-name-button" type="button"></button>
 
-  <div class="panel">
-    <div class="panel-label up">登戸・立川方面</div>
-    <canvas id="board-up" width="800" height="200"></canvas>
-  </div>
+  <div class="board-list" id="board-list"></div>
 
-  <div class="panel">
-    <div class="panel-label down">川崎方面</div>
-    <canvas id="board-down" width="800" height="200"></canvas>
+  <div class="modal-overlay" id="station-modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-title">駅を選択</div>
+      <ul class="station-list" id="station-list"></ul>
+      <button class="modal-close" id="station-modal-close" type="button">閉じる</button>
+    </div>
   </div>
 
   <script src="elebb.js"></script>
   <script src="schedule.js"></script>
+  <script src="stations.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
