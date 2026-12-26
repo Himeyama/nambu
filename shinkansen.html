@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新幹線 電光掲示板</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { padding: 24px 12px; }
+  h1 { margin: 0; font-size: 2em; font-weight: normal; letter-spacing: 0.2em; text-indent: 0.2em; }
+  .board-list { width: 100%; }
+  .panel-label { margin: 0 0 8px; background: #0a4fc4; font-weight: normal; }
+  .note { margin: 0; color: #999; font-size: 0.85em; }
+  @media (max-width: 600px) { .panel { padding: 8px; border-width: 2px; } }
+</style>
+</head>
+<body>
+  <h1 id="station-name"></h1>
+  <div class="board-list" id="board-list"></div>
+  <p class="note">時刻・列車番号は表示確認用のサンプルで、実際のダイヤとは異なります。</p>
+
+  <script src="elebb24.js"></script>
+  <script src="schedule.js"></script>
+  <script src="shinkansen-schedule.js"></script>
+  <script src="shinkansen.js"></script>
+</body>
+</html>
