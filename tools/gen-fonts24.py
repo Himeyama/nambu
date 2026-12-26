@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""24ドットLED用の明朝体フォント fonts24.json を生成する。
+"""24ドットLED用の明朝体フォント fonts24.js を生成する。
 
 使い方: python3 tools/gen-fonts24.py /path/to/NotoSerifCJK-Regular.ttc
 (要 Pillow。文字を増やすときは EXTRA に追記して再実行する)
@@ -18,6 +18,8 @@ FULL_SIZE = 24
 HALF_SIZE = 23  # 半角は隣の文字とくっつかないよう少し小さくする
 BASELINE = 21
 THRESHOLD = 75  # 標準ウェイトの細い横線が途切れない値
+
+HEADER = '// 24ドット明朝体フォント。tools/gen-fonts24.py で生成(直接編集しない)。\n// file:// で直接開いても読み込めるよう、JSON ではなくスクリプトにしている。\nconst FONTS24 = '
 
 EXTRA = (
     "　、。・ー〜「」（）！？◆●○■→←"
@@ -65,9 +67,9 @@ def main():
     # index 0 = 日本語
     fonts = [ImageFont.truetype(sys.argv[1], size, index=0) for size in (HALF_SIZE, FULL_SIZE)]
     glyphs = {ch: render(fonts, ch) for ch in charset()}
-    out = Path(__file__).resolve().parent.parent / "fonts24.json"
+    out = Path(__file__).resolve().parent.parent / "fonts24.js"
     lines = (f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, separators=(',', ':'))}" for k, v in glyphs.items())
-    out.write_text("{" + ",\n".join(lines) + "}\n", encoding="utf-8")
+    out.write_text(HEADER + "{" + ",\n".join(lines) + "};\n", encoding="utf-8")
     print(f"{out}: {len(glyphs)}文字")
 
 

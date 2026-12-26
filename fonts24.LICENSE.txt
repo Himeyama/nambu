@@ -1,4 +1,4 @@
-fonts24.json は Noto Serif CJK JP Regular (https://github.com/notofonts/noto-cjk) を
+fonts24.js は Noto Serif CJK JP Regular (https://github.com/notofonts/noto-cjk) を
 24ドットのビットマップに変換したもので、SIL Open Font License 1.1 に従います。
 
 © 2017-2023 Adobe (http://www.adobe.com/).
