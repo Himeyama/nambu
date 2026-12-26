@@ -35,10 +35,7 @@ function drawGuide(board, guide, x) {
   for (const { text, color } of guide) x = board.drawText(x, SCROLL_ROW, text, color);
 }
 
-async function main() {
-  const res = await fetch("fonts24.json");
-  if (!res.ok) throw new Error(`fonts24.json: ${res.status}`);
-  const fonts = await res.json();
+function main() {
   const { name, directions, schedule } = SHINKANSEN_STATION;
 
   const simulatedStart = getSimulatedNow();
@@ -57,7 +54,7 @@ async function main() {
     canvas.setAttribute("role", "img");
     panel.append(heading, canvas);
     boardList.append(panel);
-    return { id, label, canvas, board: new LedBoard(canvas, fonts, BOARD_ROWS), key: null };
+    return { id, label, canvas, board: new LedBoard(canvas, FONTS24, BOARD_ROWS), key: null };
   });
 
   function resize() {
@@ -118,8 +115,4 @@ async function main() {
   requestAnimationFrame(frame);
 }
 
-main().catch((error) => {
-  console.error(error);
-  document.getElementById("board-list").textContent =
-    "掲示板を読み込めませんでした。ローカルサーバー経由で開いているか確認してください。";
-});
+main();
