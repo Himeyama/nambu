@@ -30,3 +30,30 @@ function getNextDepartures(schedule, direction, now = new Date(), count = 2) {
   }
   return result;
 }
+
+// 動作確認用: ?date=MON1750 のようなクエリで曜日+時刻(HHMM)を指定すると、
+// その日時で現在時刻を上書きしてシミュレートする(直近の該当曜日の日付を採用)。
+const WEEKDAY_CODES = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+function parseSimulatedDate(param) {
+  const match = /^([A-Z]{3})(\d{2})(\d{2})$/.exec(param);
+  if (!match) return null;
+  const [, weekdayCode, hourStr, minStr] = match;
+  const targetDow = WEEKDAY_CODES.indexOf(weekdayCode);
+  if (targetDow === -1) return null;
+  const hour = parseInt(hourStr, 10);
+  const min = parseInt(minStr, 10);
+  if (hour > 23 || min > 59) return null;
+
+  const result = new Date();
+  const diff = (targetDow - result.getDay() + 7) % 7;
+  result.setDate(result.getDate() + diff);
+  result.setHours(hour, min, 0, 0);
+  return result;
+}
+
+function getSimulatedNow() {
+  const param = new URLSearchParams(location.search).get("date");
+  if (!param) return null;
+  return parseSimulatedDate(param.toUpperCase());
+}

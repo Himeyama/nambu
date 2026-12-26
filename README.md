@@ -26,6 +26,22 @@ python -m http.server 8000
 | `main.js` | 現在時刻から次発2件を算出し、掲示板に描画する制御コード |
 | `tools/font-editor.html` | ドットフォントを手作業で編集し、`fonts.json` 互換コードを生成するツール |
 
+## 新幹線版 (`shinkansen.html`)
+
+24×24ドット × 横8文字(192ドット幅)のフルカラーLED発車標です。`http://localhost:8000/shinkansen.html` で表示します。`?date=MON1419` 形式の日時指定にも対応しています。
+
+**時刻・列車番号は表示確認用のサンプルで、実際のダイヤとは異なります。** `shinkansen-schedule.js` の `SHINKANSEN_STATION.schedule` を差し替えてください。
+
+| ファイル | 役割 |
+| --- | --- |
+| `shinkansen.html` / `shinkansen.js` | ページ本体と、列車・案内スクロールの表示制御 |
+| `shinkansen-schedule.js` | 新横浜駅のサンプル時刻表と停車駅 |
+| `elebb24.js` | 24ドットLED描画ロジック(`LedBoard` クラス)。色は `LED_MIX` で赤・緑・青素子の強度として定義 |
+| `fonts24.json` | 24ドット明朝体フォント(全角24列、半角12列、コロン6列) |
+| `tools/gen-fonts24.py` | `fonts24.json` の生成。文字を増やすときは `EXTRA` に追記して再実行 |
+
+`fonts24.json` は Noto Serif CJK から生成しており、SIL Open Font License 1.1 (`fonts24.LICENSE.txt`) に従います。
+
 ## フォントについて
 
 `fonts.json` の1文字は16行の整数配列で、各整数のビットが1行分のドット点灯状態を表します。
